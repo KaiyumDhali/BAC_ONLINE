@@ -15,6 +15,26 @@ use Auth;
 use App\Models\FinanceAccount;
 class DueInvoiceController extends Controller
 {
+    // Sales Return বাটনের entry 'INVxxxx' না হয়ে 'RTSxxxx' নম্বরে save হয়,
+    // তাই due হিসাবের সময় সেই return amount আলাদা করে আনতে হয়। ফলাফল: [INV নম্বর => return total]
+    private function rtsReturnTotals($invoiceNos)
+    {
+        $map = collect($invoiceNos)->filter(fn ($no) => str_starts_with((string) $no, 'INV'))->unique()
+            ->mapWithKeys(fn ($no) => [str_replace('INV', 'RTS', $no) => $no]);
+
+        if ($map->isEmpty()) {
+            return collect();
+        }
+
+        return Stock::whereIn('invoice_no', $map->keys()->all())
+            ->where('stock_type', 'In')
+            ->whereNull('invoice_type')
+            ->groupBy('invoice_no')
+            ->selectRaw('invoice_no, SUM(stock_in_total_amount) as total')
+            ->pluck('total', 'invoice_no')
+            ->mapWithKeys(fn ($total, $rts) => [$map[strtoupper($rts)] => (float) $total]);
+    }
+
     public function index(Request $request)
 {
     $customers = Customer::where('status', 1)
@@ -100,6 +120,9 @@ class DueInvoiceController extends Controller
         ->groupBy('invoice_no')
         ->pluck('total', 'invoice_no');
 
+    // Sales Return (RTS...) এর amount
+    $rtsReturns = $this->rtsReturnTotals($invoiceNos);
+
     // ================= এখন শুধু PHP মেমোরিতে merge/loop, কোনো নতুন query নেই =================
     $dueInvoices = collect();
 
@@ -107,7 +130,7 @@ class DueInvoiceController extends Controller
         $acid = $inv->customer_id ?: $inv->supplier_id;
         if (!$acid) continue;
 
-        $invoiceAmount = $inv->sales_total - $inv->return_total - ($inv->invoice_discount ?? 0);
+        $invoiceAmount = $inv->sales_total - $inv->return_total - ($rtsReturns[$inv->invoice_no] ?? 0) - ($inv->invoice_discount ?? 0);
 
         $paidAmount = ($payments[$inv->invoice_no] ?? 0) - ($paybacks[$inv->invoice_no] ?? 0);
 
@@ -149,7 +172,8 @@ $dueInvoices->push([
 
 
         $totalSale = $stocks->where('invoice_type','SALE')->sum('stock_out_total_amount');
-        $totalReturn = $stocks->where('invoice_type','RETURN')->sum('stock_in_total_amount');
+        $totalReturn = $stocks->where('invoice_type','RETURN')->sum('stock_in_total_amount')
+            + ($this->rtsReturnTotals([$invoiceNo])[$invoiceNo] ?? 0);
         $invoiceDiscount = $stocks->max('inv_discount') ?? 0;
         $netTotal = $totalSale - $totalReturn - $invoiceDiscount;
 
@@ -219,7 +243,8 @@ if (!$acid || !$account) {
 $toAccName = $account->account_name;   // ✅ THIS IS IMPORTANT
 
         $totalSale = $stocks->where('invoice_type','SALE')->sum('stock_out_total_amount');
-        $totalReturn = $stocks->where('invoice_type','RETURN')->sum('stock_in_total_amount');
+        $totalReturn = $stocks->where('invoice_type','RETURN')->sum('stock_in_total_amount')
+            + ($this->rtsReturnTotals([$invoiceNo])[$invoiceNo] ?? 0);
         $invoiceDiscount = $stocks->max('inv_discount') ?? 0;
         $netTotal = $totalSale - $totalReturn - $invoiceDiscount;
 
