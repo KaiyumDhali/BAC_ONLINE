@@ -4552,6 +4552,11 @@ public function salesDetailsReport(Request $request)
     $from_date = $request->from_date;
     $to_date = $request->to_date;
 
+    // page প্রথমবার খুললে (কোনো search ছাড়া) শুধু আজকের sales; search করলে box এ যা দেওয়া আছে তাই
+    if (!$request->has('from_date')) {
+        $from_date = $to_date = Carbon::today()->toDateString();
+    }
+
     $query = DB::table('stocks as s')
         ->leftJoin('customers as c', 'c.ac_id', '=', 's.customer_id')
         ->leftJoin('suppliers as sp', 'sp.ac_id', '=', 's.supplier_id')
@@ -4608,10 +4613,12 @@ public function salesDetailsReport(Request $request)
         }
     }
 
-    if ($from_date && $to_date) {
-    $query->whereDate('s.stock_date', '>=', $from_date)
-          ->whereDate('s.stock_date', '<=', $to_date);
-}
+    if ($from_date) {
+        $query->whereDate('s.stock_date', '>=', $from_date);
+    }
+    if ($to_date) {
+        $query->whereDate('s.stock_date', '<=', $to_date);
+    }
 
     // ================= ✅ NEW FILTERS =================
 
@@ -5955,6 +5962,11 @@ public function salesDetailsPdf(Request $request)
     $from_date        = $request->from_date;
     $to_date          = $request->to_date;
 
+    // page প্রথমবার খুললে (কোনো search ছাড়া) শুধু আজকের sales; search করলে box এ যা দেওয়া আছে তাই
+    if (!$request->has('from_date')) {
+        $from_date = $to_date = Carbon::today()->toDateString();
+    }
+
     // --- BASE QUERY ---
     $query = DB::table('stocks as s')
         ->join('customers as c', 'c.ac_id', '=', 's.customer_id')
@@ -6006,9 +6018,11 @@ public function salesDetailsPdf(Request $request)
     if ($customer_id)      $query->where('s.customer_id', $customer_id);
     if ($product_id)       $query->where('p.id', $product_id);
     if ($customer_type_id) $query->where('c.customer_type', $customer_type_id);
-    if ($from_date && $to_date) {
-        $query->whereDate('s.stock_date', '>=', $from_date)
-            ->whereDate('s.stock_date', '<=', $to_date);
+    if ($from_date) {
+        $query->whereDate('s.stock_date', '>=', $from_date);
+    }
+    if ($to_date) {
+        $query->whereDate('s.stock_date', '<=', $to_date);
     }
 
     // --- SELECT ---

@@ -28,7 +28,7 @@
                 <div class="card-header align-items-center py-5 gap-2 gap-md-5">
                     <div class="d-flex justify-content-between align-items-center w-100">
                         <h4 class="mb-0">Sales Details Report</h4>
-                        <a href="{{ route('sales.details.pdf', request()->all()) }}" target="_blank" class="btn btn-sm btn-light-primary">
+                        <a href="{{ route('sales.details.pdf', array_map(fn ($v) => $v ?? '', request()->all())) }}" target="_blank" class="btn btn-sm btn-light-primary">
                             <i class="fa fa-file-pdf"></i> Download PDF
                         </a>
                     </div>
@@ -37,6 +37,9 @@
                 <div class="card-body">
 
                     {{-- Filter Form --}}
+                    @unless (request()->has('from_date'))
+                        <div class="mb-3 text-muted">এখন শুধু আজকের sales দেখাচ্ছে। আগের data দেখতে date দিয়ে, অথবা date ফাঁকা রেখে Search করুন।</div>
+                    @endunless
                     <form method="GET" action="{{ route('report.sales.details') }}" class="row g-3 mb-4">
                         <div class="col-md-2">
                             <label>Customer Type</label>
@@ -135,13 +138,13 @@
                         <div class="col-md-2">
                             <label>From Date</label>
                             <input type="date" name="from_date" class="form-select form-select-sm"
-                                   value="{{ request('from_date') ?? Carbon::now()->toDateString() }}">
+                                   value="{{ request('from_date') }}">
                         </div>
 
                         <div class="col-md-2">
                             <label>To Date</label>
                             <input type="date" name="to_date" class="form-select form-select-sm"
-                                   value="{{ request('to_date') ?? Carbon::now()->toDateString() }}">
+                                   value="{{ request('to_date') }}">
                         </div>
 
                         <div class="col-md-2 d-flex align-items-end ms-auto">
