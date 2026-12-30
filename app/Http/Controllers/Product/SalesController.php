@@ -2606,35 +2606,34 @@ public function salesInvoiceDateSearch(Request $request, $startDate, $endDate, $
         $draw    = (int) $request->input('draw', 1);
         $search  = $request->input('search.value') ?? $request->input('search')['value'] ?? null;
 
-        // ---- recordsTotal ----
-        $countQuery = $buildBaseQuery();
-        $recordsTotal = DB::table(DB::raw("({$countQuery->toSql()}) as sub"))
-            ->mergeBindings($countQuery->getQuery())
-            ->count();
-
-        // ---- keyword search (invoice_no বা account_name-এর উপর) ----
+        // মূল aggregate query ভারী, তাই মাত্র একবার চালিয়ে count, page আর footer total বের করা হচ্ছে
         $dataQuery = $buildBaseQuery();
-      if (!empty($search)) {
-    $dataQuery->having(function ($q) use ($search) {
-        $q->havingRaw('stocks.invoice_no like ?', ["%$search%"])
-          ->orHavingRaw('search_account_name like ?', ["%$search%"])
-          ->orHavingRaw('search_customer_type_name like ?', ["%$search%"]);
-    });
-}
-        $recordsFiltered = DB::table(DB::raw("({$dataQuery->toSql()}) as sub"))
-            ->mergeBindings($dataQuery->getQuery())
-            ->count();
+        if (!empty($search)) {
+            $dataQuery->having(function ($q) use ($search) {
+                $q->havingRaw('stocks.invoice_no like ?', ["%$search%"])
+                  ->orHavingRaw('search_account_name like ?', ["%$search%"])
+                  ->orHavingRaw('search_customer_type_name like ?', ["%$search%"]);
+            });
+        }
 
-        $salesInvoices = $dataQuery
-            ->orderBy('stocks.invoice_no', 'ASC')
-            ->skip($start)
-            ->take($length)
-            ->get();
+        $allRows = $dataQuery->orderBy('stocks.invoice_no', 'ASC')->get();
+        $recordsFiltered = $allRows->count();
 
-        $invoiceNos = $salesInvoices->pluck('invoice_no')->unique()->values();
+        // ---- recordsTotal (search ছাড়া মোট) ----
+        if (empty($search)) {
+            $recordsTotal = $recordsFiltered;
+        } else {
+            $countQuery = $buildBaseQuery();
+            $recordsTotal = DB::table(DB::raw("({$countQuery->toSql()}) as sub"))
+                ->mergeBindings($countQuery->getQuery())
+                ->count();
+        }
+
+        // DataTables "All" (length = -1) হলে সব row
+        $salesInvoices = $allRows->slice(max($start, 0), $length < 0 ? null : $length)->values();
 
         $paymentMap = DB::table('finance_transactions')
-            ->whereIn('invoice_no', $invoiceNos)
+            ->whereIn('invoice_no', $allRows->pluck('invoice_no')->unique()->values())
             ->where('status', 0)
             ->where('balance_type', 'Cr')
             ->whereNotNull('payment_type')
@@ -2652,42 +2651,10 @@ public function salesInvoiceDateSearch(Request $request, $startDate, $endDate, $
         });
 
         // ---- footer totals ----
-        $totalsQuery = $buildBaseQuery();
-       if (!empty($search)) {
-    $totalsQuery->having(function ($q) use ($search) {
-        $q->havingRaw('stocks.invoice_no like ?', ["%$search%"])
-          ->orHavingRaw('search_account_name like ?', ["%$search%"])
-          ->orHavingRaw('search_customer_type_name like ?', ["%$search%"]);
-    });
-}
-
-        $allFilteredInvoiceNos = DB::table(DB::raw("({$totalsQuery->toSql()}) as sub"))
-            ->mergeBindings($totalsQuery->getQuery())
-            ->pluck('invoice_no');
-
-        $allPaymentMap = DB::table('finance_transactions')
-            ->whereIn('invoice_no', $allFilteredInvoiceNos)
-            ->where('status', 0)
-            ->where('balance_type', 'Cr')
-            ->whereNotNull('payment_type')
-            ->where(function ($q) {
-                $q->where('voucher_no', 'like', '01SV%')
-                  ->orWhere('voucher_no', 'like', '01CR%');
-            })
-            ->sum('amount');
-
-        $totalsRow = DB::table(DB::raw("({$totalsQuery->toSql()}) as sub"))
-            ->mergeBindings($totalsQuery->getQuery())
-            ->selectRaw('
-                SUM(total_amount) as total_amount,
-                SUM(invoice_total_discount) as total_discount
-            ')
-            ->first();
-
-        $totalAmount   = (float) ($totalsRow->total_amount ?? 0);
-        $totalDiscount = (float) ($totalsRow->total_discount ?? 0);
+        $totalAmount   = (float) $allRows->sum('total_amount');
+        $totalDiscount = (float) $allRows->sum('invoice_total_discount');
         $totalNet      = $totalAmount - $totalDiscount;
-        $totalPaid     = (float) $allPaymentMap;
+        $totalPaid     = (float) $paymentMap->sum();
         $totalDue      = $totalNet - $totalPaid;
 
         return response()->json([
@@ -2829,7 +2796,7 @@ public function salesInvoiceDateSearch1(Request $request, $startDate, $endDate, 
 
     // ---- PDF/Print: সব ডেটা লাগবে, pagination দরকার নেই ----
     if ($pdf == 'pdfurl' || $pdf == 'print') {
-        $salesInvoices = $buildBaseQuery()->orderBy('stocks.stock_date', 'ASC')->get();
+        $salesInvoices = $buildBaseQuery()->orderBy('stocks.stock_date', 'ASC')->orderByRaw('MIN(stocks.id)')->get();
         $salesInvoices = $this->attachPaidAndBalance($salesInvoices);
 
         $companySetting = CompanySetting::where('status', 1)->latest()->first();
@@ -2894,7 +2861,7 @@ if (!empty($search)) {
         ->count();
 
     $salesInvoices = $dataQuery
-        ->orderBy('stocks.stock_date', 'ASC')
+        ->orderBy('stocks.stock_date', 'ASC')->orderByRaw('MIN(stocks.id)')
         ->skip($start)
         ->take($length)
         ->get();

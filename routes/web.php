@@ -144,7 +144,7 @@ use Illuminate\Support\Facades\Artisan;
 
 Route::middleware(['auth', 'verified'])->group(function () {
 Route::get('/replacement/edit/{invoice}', [SalesController::class,'edit11'])->name('replace.edit');
-Route::get('/replacement/approval/{invoice}', [SalesController::class,'edit111'])->name('replace.approval');
+Route::get('/replacement/approval/{invoice}', [SalesController::class,'edit111'])->name('replace.approval.form');
 Route::post('/replacement/update/{invoice}', [SalesController::class,'update11'])->name('replace.update');
 Route::post('/replacement/approval/{invoice}', [SalesController::class,'update111'])->name('replace.approval');
 Route::get('/sales/print/{invoice}', [SalesController::class, 'printInvoice'])

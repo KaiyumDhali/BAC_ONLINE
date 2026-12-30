@@ -108,11 +108,11 @@ class FinanceTransactionController extends Controller
         $getTotalExpenseReport = DB::connection()->select("CALL sp_GetTotalExpenseReport(?, ?)", array($startDate, $endDate));
         $getTotalProfit = DB::connection()->select("CALL sp_TotalProfit(?, ?)", array($startDate, $endDate));
 
-        $stockReportFinishGoodWise = DB::connection()->select("CALL sp_StockReportFinishGoodWise(?, ?, ?, ?)", array($startDate, $endDate, $warehouseId, $productId));
+        $stockReportFinishGoodWise = DB::connection()->select("CALL sp_StockReportFinishGoodWise(?, ?, ?, ?, ?, ?, ?)", array($startDate, $endDate, $warehouseId, $productId, 0, 0, 0));
         $stockReportMaterialWise = DB::connection()->select("CALL sp_StockReportMaterialWise(?, ?, ?, ?)", array($startDate, $endDate, $warehouseId, $productId));
 
-        $stockReportFinishGoodWiseFactory = DB::connection()->select("CALL sp_StockReportFinishGoodWise(?, ?, ?, ?)", array($startDate, $endDate, $factoryWarehouseId, $productId));
-        $stockReportFinishGoodWiseDhaka = DB::connection()->select("CALL sp_StockReportFinishGoodWise(?, ?, ?, ?)", array($startDate, $endDate, $dhakaWarehouseId, $productId));
+        $stockReportFinishGoodWiseFactory = DB::connection()->select("CALL sp_StockReportFinishGoodWise(?, ?, ?, ?, ?, ?, ?)", array($startDate, $endDate, $factoryWarehouseId, $productId, 0, 0, 0));
+        $stockReportFinishGoodWiseDhaka = DB::connection()->select("CALL sp_StockReportFinishGoodWise(?, ?, ?, ?, ?, ?, ?)", array($startDate, $endDate, $dhakaWarehouseId, $productId, 0, 0, 0));
         $stockReportMaterialWiseFactory = DB::connection()->select("CALL sp_StockReportMaterialWise(?, ?, ?, ?)", array($startDate, $endDate, $factoryWarehouseId, $productId));
         $stockReportMaterialWiseDhaka = DB::connection()->select("CALL sp_StockReportMaterialWise(?, ?, ?, ?)", array($startDate, $endDate, $dhakaWarehouseId, $productId));
 
@@ -311,7 +311,7 @@ class FinanceTransactionController extends Controller
         $getTotalExpenseReport = DB::connection()->select("CALL sp_GetTotalExpenseReport(?, ?)", array($startDate, $endDate));
         $getTotalProfit = DB::connection()->select("CALL sp_TotalProfit(?, ?)", array($startDate, $endDate));
 
-        $stockReportFinishGoodWise = DB::connection()->select("CALL sp_StockReportFinishGoodWise(?, ?, ?, ?)", array($startDate, $endDate, $warehouseId, $productId));
+        $stockReportFinishGoodWise = DB::connection()->select("CALL sp_StockReportFinishGoodWise(?, ?, ?, ?, ?, ?, ?)", array($startDate, $endDate, $warehouseId, $productId, 0, 0, 0));
         $stockReportMaterialWise = DB::connection()->select("CALL sp_StockReportMaterialWise(?, ?, ?, ?)", array($startDate, $endDate, $warehouseId, $productId));
 
         $total_balance_value_finish = 0;

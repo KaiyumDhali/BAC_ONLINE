@@ -28,10 +28,10 @@ class DownloaddbController extends Controller
     public function our_backup_database()
     {
         // Get database connection info from environment variables
-        $mysqlHostName = env('DB_HOST');
-        $mysqlUserName = env('DB_USERNAME');
-        $mysqlPassword = env('DB_PASSWORD');
-        $DbName = env('DB_DATABASE');
+        $mysqlHostName = config('database.connections.mysql.host');
+        $mysqlUserName = config('database.connections.mysql.username');
+        $mysqlPassword = config('database.connections.mysql.password');
+        $DbName = config('database.connections.mysql.database');
 
         $connect = new \PDO("mysql:host=$mysqlHostName;dbname=$DbName;charset=utf8", "$mysqlUserName", "$mysqlPassword", [
             \PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES 'utf8'"

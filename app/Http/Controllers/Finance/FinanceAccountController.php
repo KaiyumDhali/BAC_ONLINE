@@ -25,7 +25,7 @@ class FinanceAccountController extends Controller
 
     public function index()
     {
-        $accounts = FinanceAccount::all();
+        $accounts = FinanceAccount::with('financeGroup')->get();
         //        $financeMasterGroup = FinanceGroup::where('group_parents', 'ROOT')->pluck('group_name', 'group_code')->all();
         $financeGroupList = FinanceGroup::pluck('group_name', 'id')->all();
         //        dd($financeGroupList);
