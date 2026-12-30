@@ -1,0 +1,1283 @@
+<?php if (isset($component)) { $__componentOriginal1c2e2f4f77e507b499e79defc0d48b7e = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal1c2e2f4f77e507b499e79defc0d48b7e = $attributes; } ?>
+<?php $component = App\View\Components\DefaultLayout::resolve([] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? (array) $attributes->getIterator() : [])); ?>
+<?php $component->withName('default-layout'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag && $constructor = (new ReflectionClass(App\View\Components\DefaultLayout::class))->getConstructor()): ?>
+<?php $attributes = $attributes->except(collect($constructor->getParameters())->map->getName()->all()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+    <style>
+        .card .card-header {
+            min-height: 40px;
+        }
+
+        .table> :not(caption)>*>* {
+            padding: 0.3rem !important;
+        }
+    </style>
+    <div class="container-fluid">
+        <!-- Page Heading -->
+        <?php if($errors->any()): ?>
+            <div class="alert alert-danger">
+                <ul>
+                    <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <li><?php echo e($error); ?></li>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+        <form class="p-0 m-0" id="purchaseForm" method="POST" action="<?php echo e(route('purchase.store')); ?>"
+            enctype="multipart/form-data">
+            <?php echo csrf_field(); ?>
+            <div class="row ">
+                <!-- Product Add to card Content Row -->
+                <div class="col-md-8">
+
+                    <div class="row">
+                        
+                        <div class="col-md-12 card shadow">
+                            <div class="card-header px-2 mx-0">
+                                <div class="d-sm-flex align-items-center justify-content-between">
+                                    <h1 class="h3 mb-0 text-gray-800"><?php echo e(__('Purchase')); ?></h1>
+                                </div>
+                            </div>
+                            <div class="card-body py-3 px-2 mx-0">
+                                <div class="col-md-12 pb-3">
+                                    <div class="row">
+                                      <div class="form-group col-md-2 pt-0 pb-2">
+                                            <label class="required"><?php echo e(__('Purchase Date')); ?></label>
+                                            
+                                            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('change purchase date')): ?>
+                                            <input type="date"
+                                                class="form-control form-control-sm form-control-solid"
+                                                id="voucher_date"
+                                                name="voucher_date"
+                                                value="<?php echo e(\Carbon\Carbon::now()->format('Y-m-d')); ?>"
+                                                required />
+                                                 <?php else: ?>
+                                                         <input type="date"
+                                                class="form-control form-control-sm form-control-solid"
+                                                id="voucher_date"
+                                                name="voucher_date"
+                                                value="<?php echo e(\Carbon\Carbon::now()->format('Y-m-d')); ?>"
+                                                required readonly />
+                                                
+                                                 <?php endif; ?>
+                                        </div>
+                                         <div class="form-group col-md-4 pt-0 pb-2">
+                                            <div class="card-body px-0 pb-2 pt-0 d-flex align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <label class="required">Customer Type</label>
+                                                    <select id="customerType" class="form-control form-control-sm"
+                                                        name="customer_type" data-control="select2" required>
+                                                        <option value="">Select Customer Type</option>
+                                                        <?php $__currentLoopData = $customerTypes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $id => $type): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                            <option value="<?php echo e($id); ?>"><?php echo e($type); ?></option>
+                                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                                        <option value="supplier">Supplier</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-6 pt-0 pb-2">
+                                            <div class="card-body px-0 pb-2 pt-0 d-flex align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <label class="required"><?php echo e(__('Select Customer')); ?></label>
+                                                    <select id="changeCustomer" class="form-control form-control-sm"
+                                                        name="supplier_id" data-control="select2"
+                                                        data-placeholder="Select Customer" required>
+                                                        <option></option>
+                                                        <?php $__currentLoopData = $customerAccounts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $customerAccount): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                            <option value="<?php echo e($customerAccount->id); ?>">
+                                                                <?php echo e($customerAccount->account_name); ?> (<?php echo e($customerAccount->account_address); ?>)
+                                                            </option>
+                                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                                    </select>
+                                                </div>
+                                                <a href="#" class="btn btn-sm btn-flex btn-light-primary ms-2 mt-5"
+                                                    data-bs-toggle="modal" data-bs-target="#add_supplier_modal">
+                                                    Add
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <!-- <div class="form-group col-md-4">
+                                            <div class="card-body px-0 pb-2 pt-0 d-flex align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <label><?php echo e(__('Select Supplier')); ?></label>
+                                                    <select id="changeSupplier" class="form-control form-control-sm"
+                                                        name="supplier_id" data-control="select2"
+                                                        data-placeholder="Select Supplier" required>
+                                                        <option></option>
+                                                        <?php $__currentLoopData = $supplierAccounts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $supplierAccount): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                            <option value="<?php echo e($supplierAccount->id); ?>">
+                                                                <?php echo e($supplierAccount->account_name); ?></option>
+                                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                                    </select>
+                                                </div>
+                                                <a href="#"
+                                                    class="btn btn-sm btn-flex btn-light-primary ms-2 mt-5"
+                                                    data-bs-toggle="modal" data-bs-target="#add_supplier_modal">
+                                                    Add
+                                                </a>
+                                            </div>
+                                        </div> -->
+                                        <div class="form-group col-md-6">
+                                            <label><?php echo e(__('Select Warehouse')); ?></label>
+                                            <select id="warehouseId" class="form-select form-select-sm"
+                                                name="warehouse_id" data-control="select2" data-hide-search="false">
+                                                <?php $__currentLoopData = $warehouses; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $warehouse): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                    <option value="<?php echo e($warehouse->id); ?>" <?php echo e($warehouse->id == old('warehouse_id') ? 'selected' : ''); ?>>
+                                                        <?php echo e($warehouse->name); ?>
+
+                                                    </option>
+                                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-3 d-none supplierInfo">
+                                        <div class="card mt-5 p-2">
+                                            <label id="s_mobile_top"></label>
+                                        </div>
+                                        </div>
+
+                                        <div class="form-group col-md-3 d-none supplierInfo">
+                                        <div class="card mt-5 p-2">
+                                            <label id="s_balance_top"></label>
+                                        </div>
+                                        </div>
+
+                                        
+                                    </div>
+                                    <div class="row">
+                                        
+
+                                        <div class="form-group col-md-4 my-3">
+                                            <label><?php echo e(__('Select Product')); ?></label>
+                                            <select id="changeProduct" class="form-select form-select-sm"
+                                                name="product_id" data-control="select2" data-hide-search="false">
+                                                <option selected disabled>Select Product</option>
+                                                <?php $__currentLoopData = $products; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                    <option value="<?php echo e($product->id); ?>">
+                                                        Name: <?php echo e($product->product_name); ?>
+
+                                                        (Code: <?php echo e($product->product_code); ?>)
+                                                    </option>
+                                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-4 my-3">
+                                            <label for="order"><?php echo e(__('Product Name')); ?></label>
+                                            <input type="text"
+                                                class="form-control form-control-sm form-control-solid" readonly
+                                                id="product_name" name="product_name " />
+                                        </div>
+                                        <div class="form-group col-md-2 my-3">
+                                            <label for="order"><?php echo e(__('Unit Name')); ?></label>
+                                            <input type="text"
+                                                class="form-control form-control-sm form-control-solid" readonly
+                                                id="purchase_unit" name="purchase_unit " />
+                                        </div>
+                                        <div class="form-group col-md-2 my-3">
+                                            <label for="order"><?php echo e(__('Price (Per Unit)')); ?></label>
+                                            <input type="text" class="form-control form-control-sm"
+                                                id="purchase_price" name="purchase_price"
+                                                oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        
+                                        <!-- <div class="form-group col-md-2 my-3">
+                                            <label for="order"><?php echo e(__('Code')); ?></label>
+                                            <input type="text"
+                                                class="form-control form-control-sm form-control-solid" readonly
+                                                id="product_code" name="product_code " />
+                                        </div> -->
+                                        
+                                        <div class="form-group col-md-2 my-3">
+                                            <label for="order"><?php echo e(__('Present Stock')); ?></label>
+                                            <input type="text"
+                                                class="form-control form-control-sm form-control-solid"
+                                                id="present_stock" name="present_stock" readonly />
+                                        </div>
+                                        <div class="form-group col-md-2 my-3">
+                                            <label for="order"><?php echo e(__('Quantity')); ?></label>
+                                            <input type="text" class="form-control form-control-sm"
+                                                id="productQuantity" name="quantity"
+                                                oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');">
+                                        </div>
+                                        <div class="form-group col-md-2 my-3">
+                                            <label for="order"><?php echo e(__('Amount')); ?></label>
+                                            <input type="text"
+                                                class="form-control form-control-sm form-control-solid"
+                                                id="quantityAmount" name="Amount" value=0 readonly />
+                                        </div>
+
+                                        <div class="form-group col-md-2 my-3">
+                                            <label class="">Discount Type</label>
+                                            <select class="form-select form-select-sm" data-control="select2"
+                                                name="type" id="percentageType">
+                                                <option value="">--Select Type--</option>
+                                                <option value="1" selected>Fixed</option>
+                                                <option value="2">Percentage</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group col-md-2 d-none my-3" id="percentageInputContainer">
+                                            <label class=""><span class="">Percentage </span></label>
+                                            <input type="text" class="form-control form-control-sm"
+                                                name="percentage" id="percentageInput"
+                                                oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');">
+                                        </div>
+
+                                        <div class="form-group col-md-2 my-3" id="amountInputContainer">
+                                            <label class=""><span>Discount </span> </label>
+                                            <input type="text" class="form-control form-control-sm" id="discount"
+                                                name="discount"
+                                                oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');">
+                                        </div>
+                                        <div class="form-group col-md-2 my-3">
+                                            <button type="button" id="addProduct"
+                                                class="btn btn-sm btn-primary px-5 mt-6"><?php echo e(__('Add to Cart')); ?></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-12 card shadow my-5 px-5">
+                            <div id="cart_product">
+                                <table id="product_add" class="table table-bordered mt-4">
+                                    <tr class="text-center">
+                                        <th>SL</th>
+                                        <th>WH.ID</th>
+                                        <th>P.ID</th>
+                                        <th>Product Name</th>
+                                        <th>Unit</th>
+                                        <th class="w-100px">Quantity</th>
+                                        <th>Purchase Price</th>
+                                        <th>Discount</th>
+                                        <th>Amount</th>
+                                        <th></th>
+                                    </tr>
+                                </table>
+                                <table id="sumAmountShow" class="table table-bordered">
+
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--  Purchase Summary Content Row -->
+                <div class="col-md-4">
+                    <div class="card shadow px-10 pb-8 ms-0 ms-md-5">
+                        <div class="card-header my-3 mx-0 px-2">
+                            <div class="d-sm-flex align-items-center justify-content-between">
+                                <h1 class="h3 mb-0 text-gray-800"><?php echo e(__('Purchase Summary')); ?></h1>
+                            </div>
+                        </div>
+                        
+                        
+
+                        
+
+                        <div class="card card-flush h-xl-100 my-3">
+                            <!--begin::Header-->
+                            <div class="card-header py-0">
+                                <!--begin::Title-->
+                                <h3 class="card-title align-items-start flex-column">
+                                    <span class="card-label fw-bold text-gray-800">Payment Method</span>
+                                </h3>
+                                <!--end::Title-->
+                            </div>
+                            <!--end::Header-->
+                            <!--begin::Body-->
+                            <div class="card-body pt-0">
+                                <!--begin::Nav-->
+                                <ul class="nav nav-pills nav-pills-custom my-0">
+                                    <!--begin::Item-->
+                                    <li class="nav-item my-3 me-3 me-lg-6">
+                                        <!--begin::Link-->
+                                        <a class="paymentType nav-link btn btn-outline btn-flex btn-color-muted btn-active-color-primary flex-column overflow-hidden w-60px h-65px pt-3 pb-2 active"
+                                            id="kt_stats_widget_16_tab_link_1" data-bs-toggle="pill"
+                                            href="#kt_stats_widget_16_tab_1" data-value="Cash">
+                                            <!--begin::Icon-->
+                                            <div class="nav-icon">
+                                                <i class="fa-solid fa-bangladeshi-taka-sign pb-2"
+                                                    style="font-size: 20px;"></i>
+                                            </div>
+                                            <!--end::Icon-->
+                                            <!--begin::Title-->
+                                            <span class="nav-text text-gray-800 fw-bold fs-7 lh-1">Cash</span>
+                                            <!--end::Title-->
+                                            <!--begin::Bullet-->
+                                            <span
+                                                class="bullet-custom position-absolute bottom-0 w-100 h-4px bg-primary"></span>
+                                            <!--end::Bullet-->
+                                        </a>
+                                        <!--end::Link-->
+                                    </li>
+                                    <!--end::Item-->
+                                    <!--begin::Item-->
+                                    <li class="nav-item my-3 me-3 me-lg-6">
+                                        <!--begin::Link-->
+                                        <a class="paymentType nav-link btn btn-outline btn-flex btn-color-muted btn-active-color-primary flex-column overflow-hidden w-60px h-65px pt-3 pb-2"
+                                            id="kt_stats_widget_16_tab_link_2" data-bs-toggle="pill"
+                                            href="#kt_stats_widget_16_tab_2" data-value="Bank">
+                                            <!--begin::Icon-->
+                                            <div class="nav-icon">
+                                                <i class="fa-solid fa-building-columns pb-2"
+                                                    style="font-size: 20px;"></i>
+                                            </div>
+                                            <!--end::Icon-->
+                                            <!--begin::Title-->
+                                            <span class="nav-text text-gray-800 fw-bold fs-7 lh-1">Bank</span>
+                                            <!--end::Title-->
+                                            <!--begin::Bullet-->
+                                            <span
+                                                class="bullet-custom position-absolute bottom-0 w-100 h-4px bg-primary"></span>
+                                            <!--end::Bullet-->
+                                        </a>
+                                        <!--end::Link-->
+                                    </li>
+                                    <!--end::Item-->
+                                    <!--begin::Item-->
+                                    <li class="nav-item my-3 me-3 me-lg-6">
+                                        <!--begin::Link-->
+                                        <a class="paymentType nav-link btn btn-outline btn-flex btn-color-muted btn-active-color-primary flex-column overflow-hidden w-60px h-65px pt-3 pb-2"
+                                            id="kt_stats_widget_16_tab_link_3" data-bs-toggle="pill"
+                                            href="#kt_stats_widget_16_tab_3" data-value="mBank">
+                                            <!--begin::Icon-->
+                                            <i class="fa-solid fa-mobile pb-2" style="font-size: 20px;"></i>
+                                            <!--end::Icon-->
+                                            <!--begin::Title-->
+                                            <span class="nav-text text-gray-800 fw-bold fs-7 lh-1">mBank</span>
+                                            <!--end::Title-->
+                                            <!--begin::Bullet-->
+                                            <span
+                                                class="bullet-custom position-absolute bottom-0 w-100 h-4px bg-primary"></span>
+                                            <!--end::Bullet-->
+                                        </a>
+                                        <!--end::Link-->
+                                    </li>
+                                    <!--end::Item-->
+                                </ul>
+                                <!--end::Nav-->
+                                <!--begin::Tab Content-->
+                                <div class="tab-content">
+                                    
+
+                                    <div class="form-group">
+                                        <label><?php echo e(__('From Account')); ?></label>
+                                        <select id="changeAccountsName" class="form-control form-control-sm"
+                                            name="pay_account" data-control="select2"
+                                            data-placeholder="Select Payment Account">
+
+                                            <option></option>
+
+                                            <?php $__currentLoopData = $fromAccounts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $fromAccount): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                <option value="<?php echo e($fromAccount->id); ?>"
+                                                    <?php echo e($key == 0 ? 'selected' : ''); ?>>
+                                                    <?php echo e($fromAccount->account_name); ?>
+
+                                                </option>
+                                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+                                        </select>
+                                    </div>
+
+                                    <!--begin::Tap cash pane-->
+                                    
+                                    <!--end::Tap pane-->
+                                    <!--begin::Tap bank pane-->
+                                    <div class="tab-pane fade" id="kt_stats_widget_16_tab_2">
+                                        
+                                        <div class="form-group">
+                                            <label><?php echo e(__('Select Type')); ?></label>
+                                            <select id="chequeType" class="form-control form-control-sm"
+                                                name="cheque_type" data-control="select2"
+                                                data-placeholder="Select Cheque Type">
+                                                <option value="">Select Type</option>
+                                                <option value="Cheque">Cheque </option>
+                                                <option value="Cash Deposit">Cash Deposit </option>
+                                                <option value="Online">Online</option>
+                                                <option value="CHT">CHT</option>
+                                                <option value="RTGS">RTGS</option>
+                                            </select>
+                                        </div>
+                                        <div id="bankInfo" class="d-none">
+                                            <div class="form-group">
+                                                <label for="returnAmount">Cheque No</label>
+                                                <input type="text" class="form-control form-control-sm"
+                                                    name="cheque_no" value="0" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="">Cheque Date</label>
+                                                <input type="date" class="form-control form-control-sm"
+                                                    name="cheque_date" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!--end::Tap pane-->
+                                    <!--begin::Tap mobile bank pane-->
+                                    <div class="tab-pane fade" id="kt_stats_widget_16_tab_3">
+                                        <div class="form-group">
+                                            <label><?php echo e(__('Select Mobile Bank')); ?></label>
+                                            <select id="" class="form-control form-control-sm"
+                                                name="mobile_bank_name" data-control="select2"
+                                                data-placeholder="Select Mobile Bank">
+                                                <option value="">Select Mobile Bank</option>
+                                                <option value="bKash">bKash</option>
+                                                <option value="Nagad">Nagad</option>
+                                                <option value="Rocket">Rocket</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="">Mobile Number</label>
+                                            <input type="text" class="form-control form-control-sm"
+                                                name="mobile_number" value="0" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="">Transaction ID</label>
+                                            <input type="text" class="form-control form-control-sm"
+                                                name="transaction_id" value="0" />
+                                        </div>
+                                    </div>
+                                    <!--end::Tap pane-->
+
+<div class="form-group">
+                            <label for="order"><?php echo e(__('Product Total Amount')); ?></label>
+                            <input type="number" class="form-control form-control-sm form-control-solid"
+                                id="netTotalAmount" name="netTotalAmount" value=0 readonly />
+                        </div>
+                                    <div class="d-flex gap-3">
+                                        
+                                        <div class="form-group">
+                                            <label for="vatRate"><?php echo e(__('VAT Rate (%)')); ?></label>
+                                            <input type="text" class="form-control form-control-sm" id="vatRate"
+                                                name="vatRate" value="0" oninput="calculateVAT()" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="vatAmount"><?php echo e(__('VAT Amount')); ?></label>
+                                            <input type="text" class="form-control form-control-sm" id="vatAmount"
+                                                name="vatAmount" value="0" readonly />
+                                        </div>
+                                    </div>
+
+
+                                        <div class="form-group">
+                                            <label for="order"><?php echo e(__('Supplier Invoice No.')); ?></label>
+                                            <input type="text" class="form-control form-control-sm" id=""
+                                                name="supplier_invoice_no" value="" />
+                                        </div>
+                                    <div class="d-flex">
+                                    <div class="form-group">
+                                        <label for="totalWithVat"><span id=""></span>Total with VAT
+                                            Amount</label>
+                                        <input type="number" class="form-control form-control-sm form-control-solid"
+                                            id="totalWithVat" name="totalWithVat" value="0" readonly />
+                                    </div>
+
+                                    <div class="form-group ps-5">
+                                        <label for="invDiscount"><?php echo e(__('Invoice Discount')); ?></label>
+                                        <input type="number" class="form-control form-control-sm" id="invDiscount"
+                                            name="invDiscount" value="0" oninput="calculateVAT()">
+                                    </div>
+                                    </div>
+                                    <div class="form-group">
+    <label for="transportCost"><?php echo e(__('Transport Cost')); ?></label>
+    <input type="number" class="form-control form-control-sm" id="transportCost"
+        name="transport_cost" value="0" min="0" oninput="calculateVAT()">
+</div>
+
+<div class="form-group" id="transportPaidByBox">
+    <label><?php echo e(__('Transport Cost Paid By')); ?></label>
+    <div class="d-flex gap-4 mt-1">
+        <div class="form-check">
+            <input class="form-check-input transportPaidBy" type="radio"
+                name="transport_paid_by" id="transportPaidBySelf" value="self" checked
+                onchange="calculateVAT()">
+            <label class="form-check-label" for="transportPaidBySelf">
+                <?php echo e(__('Self (Company)')); ?>
+
+            </label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input transportPaidBy" type="radio"
+                name="transport_paid_by" id="transportPaidBySupplier" value="supplier"
+                onchange="calculateVAT()">
+            <label class="form-check-label" for="transportPaidBySupplier">
+                <?php echo e(__('Supplier')); ?>
+
+            </label>
+        </div>
+    </div>
+</div>
+
+                                    <div class="form-group">
+                                        <label for="netPayable"><?php echo e(__('Net Payable')); ?></label>
+                                        <input type="number" class="form-control form-control-sm" id="netPayable"
+                                            name="netPayable" value="0" readonly oninput="">
+                                    </div>
+                                    <!-- <div class="form-group py-2" id="supplierInfoBox">
+                                         <label id="s_mobile"></label><br>
+                                        <label id="s_address"></label><br>
+                                        <label id="s_debit"></label><br>
+                                        <label id="s_credit"></label><br>
+                                        <label for="netPayable"><?php echo e(__('Previous Blance')); ?></label>
+                                        <label class="form-control form-control-sm" id="s_balance"></label>
+                                    </div> -->
+
+
+                                    
+
+
+                                    <div class="form-group">
+                                        <label for="givenAmount"><?php echo e(__('Paid Amount')); ?></label>
+                                        <input type="number" class="form-control form-control-sm" id="givenAmount"
+                                            name="givenAmount" value="0"
+                                            oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');">
+                                    </div>
+                                  
+                                    <div class="form-group">
+                                        <label for="returnAmount"><span id="dueOrReturn"></span> Amount</label>
+                                        <input type="number" class="form-control form-control-sm form-control-solid"
+                                            id="returnAmount" name="returnAmount" value="0" readonly />
+                                    </div>
+
+                                      <div class="form-group py-2" id="supplierInfoBox">
+                                        <label><?php echo e(__('Previous Balance')); ?></label>
+                                        <label class="form-control form-control-sm" id="s_balance"></label>
+                                        <input type="hidden" id="previousBalanceValue" value="0">
+                                    </div>
+                                    <div class="form-group py-2" id="supplierInfoBox">
+                                        <label class="mt-2"><?php echo e(__('Current Balance')); ?></label>
+                                        <label class="form-control form-control-sm" id="s_current_balance"></label>
+
+                                        <input type="hidden" id="previousBalanceValue" value="0">
+                                    </div>
+
+                                </div>
+                                <!--end::Tab Content-->
+                            </div>
+                            <!--end: Card Body-->
+                        </div>
+                        <div class="form-group">
+                            <label for="remarks"><?php echo e(__('Remarks')); ?></label>
+                            <input type="text" class="form-control form-control-sm" id="remarks"
+                                name="remarks" />
+                        </div>
+                        <button type="submit" id="submitBtn"
+                            class="btn btn-sm btn-success px-5 mt-5"><?php echo e(__('Purchase')); ?></button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+
+
+
+    
+    <div class="modal fade" id="add_supplier_modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered mw-650px">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Add Supplier</h2>
+                    <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                        <i style="font-size: 20px" class="fas fa-times"></i>
+                    </div>
+                </div>
+                <div class="modal-body scroll-y mx-5 mx-xl-15 my-5">
+                    <form id="kt_ecommerce_add_category_form"
+                        class="form d-flex flex-column flex-lg-row fv-plugins-bootstrap5 fv-plugins-framework"
+                        method="POST" action="<?php echo e(route('suppliers.store')); ?>" enctype="multipart/form-data">
+                        <?php echo csrf_field(); ?>
+
+                        <!--begin::Main column-->
+                        <div class="d-flex flex-column flex-row-fluid gap-7 gap-lg-10">
+                            <!--begin::General options-->
+                            <div class="row">
+                                <div class="col-12 col-md-6">
+                                    <div class="card-body pt-0 pb-3">
+                                        <div class="fv-row fv-plugins-icon-container">
+                                            <label class="form-label">Supplier Code</label>
+                                            <input type="text" name="supplier_code"
+                                                class="form-control form-control-sm mb-2" placeholder="Supplier Code"
+                                                value="">
+                                            <div class="fv-plugins-message-container invalid-feedback"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="card-body pt-0 pb-3">
+                                        <div class="fv-row fv-plugins-icon-container">
+                                            <label class="required form-label">Supplier Name</label>
+                                            <input type="text" name="supplier_name"
+                                                class="form-control form-control-sm mb-2" placeholder="Supplier Name"
+                                                value="" required>
+                                            <input type="text" class="form-control form-control-sm"
+                                                name="sumite_type" value="1" hidden>
+                                            <div class="fv-plugins-message-container invalid-feedback"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="card-body pt-0 pb-3">
+                                        <div class="fv-row fv-plugins-icon-container">
+                                            <label class="required form-label">Supplier Mobile</label>
+                                            <input type="text" name="supplier_mobile"
+                                                class="form-control form-control-sm mb-2"
+                                                placeholder="Supplier Mobile" value="" required>
+                                            <div class="fv-plugins-message-container invalid-feedback"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="card-body pt-0 pb-3">
+                                        <div class="fv-row fv-plugins-icon-container">
+                                            <label class=" form-label">Supplier Email</label>
+                                            <input type="text" name="supplier_email"
+                                                class="form-control form-control-sm mb-2" placeholder="Supplier Email"
+                                                value="">
+                                            <div class="fv-plugins-message-container invalid-feedback"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="card-body pt-0 pb-3">
+                                        <div class="fv-row fv-plugins-icon-container">
+                                            <label class="form-label">Supplier Address</label>
+                                            <input type="text" name="supplier_address"
+                                                class="form-control form-control-sm mb-2"
+                                                placeholder="Supplier Address" value="">
+                                            <div class="fv-plugins-message-container invalid-feedback"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="card-body pt-0 pb-3">
+                                        <div class="fv-row fv-plugins-icon-container">
+                                            <label class=" form-label">Status</label>
+                                            <select class="form-select form-select-sm" data-control="select2"
+                                                name="status">
+                                                <option value="">--Select Status--</option>
+                                                <option value="1" selected>Active</option>
+                                                <option value="0">Disable</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!--end::General options-->
+                            <div class="text-center pt-5">
+                                <button class="btn btn-sm btn-success me-5" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" id="kt_ecommerce_add_category_submit"
+                                    class="btn btn-sm btn-primary ">
+                                    <span class="indicator-label">Save</span>
+                                    <span class="indicator-progress">Please wait...
+                                        <span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
+                                </button>
+                                <!--end::Button-->
+                            </div>
+                        </div>
+                        <!--end::Main column-->
+                    </form>
+                    <!--end::Form-->
+                </div>
+                <!--end::Modal body-->
+            </div>
+            <!--end::Modal content-->
+        </div>
+    </div>
+    <!--end::Unit Modal - Create App-->
+
+ <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal1c2e2f4f77e507b499e79defc0d48b7e)): ?>
+<?php $attributes = $__attributesOriginal1c2e2f4f77e507b499e79defc0d48b7e; ?>
+<?php unset($__attributesOriginal1c2e2f4f77e507b499e79defc0d48b7e); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal1c2e2f4f77e507b499e79defc0d48b7e)): ?>
+<?php $component = $__componentOriginal1c2e2f4f77e507b499e79defc0d48b7e; ?>
+<?php unset($__componentOriginal1c2e2f4f77e507b499e79defc0d48b7e); ?>
+<?php endif; ?>
+
+
+<script type="text/javascript">
+    function calculateVAT() {
+    const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+    const netTotalAmount = parseFloat(document.getElementById('netTotalAmount').value) || 0;
+    const invDiscount = parseFloat(document.getElementById('invDiscount').value) || 0;
+
+    const vatAmount = (vatRate / 100) * netTotalAmount;
+    const totalWithVat = netTotalAmount + vatAmount;
+    const afterDiscount = totalWithVat - invDiscount;
+
+    // ✅ Transport cost সবসময় আলাদা entry হিসেবে যাবে,
+    // self বা supplier যেই হোক না কেন — netPayable এ কখনোই যোগ হবে না
+    const netPayable = afterDiscount;
+
+    document.getElementById('vatAmount').value = vatAmount.toFixed(2);
+    document.getElementById('totalWithVat').value = totalWithVat.toFixed(2);
+    document.getElementById('netPayable').value = netPayable.toFixed(2);
+    updateCurrentBalance();
+}
+
+
+
+
+    document.getElementById("purchaseForm").addEventListener("keydown", function(event) {
+        // Check if the pressed key is Enter
+        if (event.key === "Enter") {
+            // Prevent default form submission
+            event.preventDefault();
+        }
+    });
+    document.getElementById("submitBtn").addEventListener("click", function(event) {
+        event.preventDefault(); // Stop the form from submitting immediately
+
+        // Get the elements for validation
+        var voucherDate = document.getElementById("voucher_date");
+        var supplierSelect = document.getElementById("changeSupplier");
+        var productInputs = document.querySelectorAll('input[name="table_product_id[]"]');
+        var givenAmount = parseFloat(document.getElementById("givenAmount").value) || 0;
+        var accountsName = document.getElementById("changeAccountsName");
+
+        // 1st check: Voucher Date
+        if (voucherDate.value === "") {
+            Swal.fire({
+                icon: 'error',
+                title: 'No Voucher Date Selected',
+                text: 'Please select a voucher date before submitting the form.'
+            });
+        }
+        // 2nd check: supplier
+        // else if (supplierSelect.value === "") {
+        //     Swal.fire({
+        //         icon: 'error',
+        //         title: 'No Supplier Selected',
+        //         text: 'Please select a supplier before submitting the form.'
+        //     });
+        // }
+        // 3rd check: Product selection (ensure at least one product is selected)
+        else if (productInputs.length === 0 || Array.from(productInputs).every(input => input.value === "")) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No Products Selected',
+                text: 'Please select at least one product before submitting the form.'
+            });
+        }
+        // 4th check: Given Amount > 0
+        else if (givenAmount > 0 && accountsName.value === "") {
+            Swal.fire({
+                icon: 'error',
+                title: 'No Account Selected',
+                text: 'Please select an account name before submitting the form.'
+            });
+        } else {
+            // All checks passed: Show SweetAlert2 confirmation
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you really want to submit the form?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, submit it!',
+                cancelButtonText: 'No, cancel',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // If Yes is clicked, submit the form
+                    document.getElementById("purchaseForm").submit();
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                    // If No is clicked, do nothing
+                    Swal.fire(
+                        'Cancelled',
+                        'Your form submission has been cancelled.',
+                        'error'
+                    );
+                }
+            });
+        }
+    });
+    // Function to fetch product details based on selected product ID
+    function fetchProductDetails(productID) {
+        $.ajax({
+            url: 'productDetails/' + productID,
+            type: "GET",
+            data: {
+                "_token": "<?php echo e(csrf_token()); ?>"
+            },
+            dataType: "json",
+            success: function(data) {
+                if (data) {
+                    $('#discount').val('');
+                    $('#percentageInput').val('');
+                    $('#percentageType').val('1');
+                    $('#percentageInputContainer').addClass('d-none');
+                    $('#discount').prop('readonly', false);
+
+                    let product = data[0];
+                    let present_stock = (product.product_stock_sum_stock_in_quantity - product
+                        .product_stock_sum_stock_out_quantity).toFixed(2);
+
+                    $('#product_name').val(product.product_name);
+                    $('#product_code').val(product.product_code);
+                    $('#purchase_unit').val(product.unit.unit_name);
+                    $('#purchase_price').val(product.purchase_price);
+                    $('#present_stock').val(present_stock);
+                    $('#productQuantity').val(product.pack_size);
+                    onChangeCalculateTotalAmount()
+                    // $('#quantityAmount').val(product.pack_size * product.purchase_price);
+                    // product focus
+                    $('#productQuantity').focus();
+                }
+            },
+            error: function() {
+                console.error("Error fetching product details");
+            }
+        });
+    }
+    // Event handler for when the product selection changes
+    $('#changeProduct').on('change', function() {
+        let productID = $(this).val();
+        if (productID) {
+            fetchProductDetails(productID);
+        }
+    });
+
+    // Event handler for changing the #productQuantity, #purchase_price
+    function onChangeCalculateTotalAmount() {
+        let quantity = $('#productQuantity').val();
+        let purchase_price = $('#purchase_price').val();
+
+        if (quantity && purchase_price) {
+            let totalAmount = quantity * purchase_price;
+            totalAmount = (totalAmount).toFixed(3);
+            // totalAmount = Math.round(totalAmount); // Round to nearest integer
+            $('#quantityAmount').val(totalAmount);
+        } else {
+            $('#quantityAmount').val(0);
+        }
+    }
+    $('#productQuantity, #purchase_price').on('keyup', onChangeCalculateTotalAmount);
+
+    // Event handler for changing the discount percentage type
+    $('#percentageType').on('change', function() {
+        $('#discount').val('');
+        if ($(this).val() === '2') {
+            $('#percentageInputContainer').removeClass('d-none');
+            $('#discount').prop('readonly', true);
+        } else {
+            $('#percentageInputContainer').addClass('d-none');
+            $('#discount').prop('readonly', false);
+        }
+    });
+
+    // Event handler for updating discount based on percentage input
+    $('#percentageInput').on('keyup', function() {
+        let percentageValue = $(this).val();
+        let totalAmount = parseFloat($('#quantityAmount').val());
+        let discountAmount = (percentageValue / 100) * totalAmount;
+
+        $('#discount').val(discountAmount.toFixed(2));
+    });
+
+    // Trigger the addProduct function on Enter key press
+    $('input').on('keypress', function(event) {
+        if (event.key === "Enter") {
+            $('#addProduct').click();
+        }
+    });
+
+    // -------------------------------- add to card start ---------------------------------------------------------
+
+    // Event handler for adding the selected product to the cart
+    let id = 1;
+    // Add Product button click event
+    $('#addProduct').on('click', function() {
+        // Get values for validation
+        var voucherDate = $('#voucher_date').val();
+        var supplier = $('#changeSupplier').val();
+        var warehouseId = $('#warehouseId').val();
+        var product_id = $('#changeProduct').val();
+        var product_name = $('#product_name').val();
+        var purchase_unit = $('#purchase_unit').val();
+        var quantity = parseFloat($('#productQuantity').val());
+        var purchase_price = parseFloat($('#purchase_price').val()) || 0;
+        var discount = parseFloat($('#discount').val()) || 0;
+        var quantityAmount = parseFloat($('#quantityAmount').val()) || 0;
+        var totalAmount = parseFloat($('#netTotalAmount').val()) || 0;
+ //if (purchase_price < 1) {
+        //Swal.fire({
+            //icon: 'error',
+            //title: 'Invalid Purchase Price',
+            //text: 'Purchase price cannot be lower than 1.'
+        //});
+
+        //$('#purchase_price').focus();
+        //return;
+   // }
+        
+
+        // Validation checks using SweetAlert
+        if (!voucherDate) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No Voucher Date Selected',
+                text: 'Please select a voucher date before adding a product.'
+            });
+        // } else if (!supplier) {
+        //     Swal.fire({
+        //         icon: 'error',
+        //         title: 'No Supplier Selected',
+        //         text: 'Please select a supplier before adding a product.'
+        //     });
+        // } else if (!warehouseId) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No Warehouse Selected',
+                text: 'Please select a warehouse before adding a product.'
+            });
+        } else if (!product_id) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No Product Selected',
+                text: 'Please select a product before adding it to the list.'
+            });
+        } else if (!quantity || quantity <= 0) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Invalid Quantity',
+                text: 'Please enter a valid product quantity before adding.'
+            });
+        } else {
+            // All fields are valid, proceed with adding the product logic
+            let duplicate_found = false;
+            let existingRow;
+
+            // Check for duplicate rows
+            $('#product_add tr').each(function() {
+                if ($(this).find('input[name="table_product_id[]"]').val() === product_id) {
+                    duplicate_found = true;
+                    existingRow = $(this);
+                    return false; // Break loop on finding a duplicate
+                }
+            });
+
+            if (duplicate_found) {
+                // Update the existing row
+                let oldQuantity = parseFloat(existingRow.find('.table_quantity').val()) || 0;
+                let newQuantity = oldQuantity + quantity;
+                let oldDiscount = parseFloat(existingRow.find('.table_discount').val()) || 0;
+                let newDiscount = oldDiscount + discount;
+                let oldAmount = parseFloat(existingRow.find('.cart_amount').text()) || 0;
+                let newAmount = oldAmount + (quantityAmount - discount);
+                newAmount = Math.round(newAmount);
+
+                // Update the row with the new data
+                existingRow.find('.table_quantity').val(newQuantity).next().val(newQuantity);
+                existingRow.find('.table_discount').val(newDiscount).next().val(newDiscount);
+                existingRow.find('.table_cart_amount').val(newAmount).next().val(newAmount);
+                existingRow.find('.quantity_text').text(newQuantity);
+                existingRow.find('.discount_text').text(newDiscount);
+                existingRow.find('.cart_amount').text(newAmount);
+
+                // Update net total
+                let netTotal = totalAmount - oldAmount + newAmount;
+                $('#netTotalAmount').val(netTotal.toFixed(2));
+                calculateVAT();
+
+
+            } else {
+                // Add new product row if no duplicate
+                let totalAmountSum = quantityAmount;
+                let cartAmount = Math.round(totalAmountSum - discount);
+                let finalAmount = (totalAmount + cartAmount).toFixed(2);
+
+                $('#product_add').append(`
+                <tr class="each_row" data-id="${id}">
+                    <td class="text-center">${id}</td>
+                    <td class="text-center">${warehouseId}<input type="hidden" name="table_warehouse_id[]" value="${warehouseId}"></td>
+                    <td class="text-center">${product_id}</td>
+                    <td>${product_name}<input type="hidden" name="table_product_id[]" value="${product_id}"></td>
+                    <td class="text-center">${purchase_unit}</td>
+                    <td class="text-end"><span class="quantity_text">${quantity}</span><input type="hidden" class="table_quantity" name="table_product_quantity[]" value="${quantity}"></td>
+                    <td class="text-end">${purchase_price}<input type="hidden" class="table_price" name="table_product_price[]" value="${purchase_price}"></td>
+                    <td class="text-end"><span class="discount_text">${discount}</span><input type="hidden" class="table_discount" name="table_product_discount[]" value="${discount}"></td>
+                    <td id="cart${id}" class="text-end"><span class="cart_amount">${cartAmount}</span><input type="hidden" class="table_cart_amount" name="table_product_cart_amount[]" value="${cartAmount}"></td>
+                    <td class="text-center"><button type="button" data-id="${id}" class="add_product_delete btn btn-sm btn-danger py-1 px-3">X</button></td>
+                </tr>
+            `);
+                id++;
+               $('#netTotalAmount').val(finalAmount);
+               calculateVAT();
+
+            }
+
+            // Clear input fields after adding product
+            resetFields();
+
+            // SweetAlert success notification
+            // Swal.fire({
+            //     icon: 'success',
+            //     title: 'Product Added',
+            //     text: 'The product has been added successfully!'
+            // });
+        }
+    });
+
+    // Function to reset the form fields after adding a product
+    function resetFields() {
+        $('#changeProduct').val('').select2('open'); // Re-open the select2 dropdown for product selection
+        $('#product_name').val('');
+        $('#purchase_unit').val('');
+        $('#purchase_price').val('');
+        $('#present_stock').val('');
+        $('#productQuantity').val('');
+        $('#quantityAmount').val('');
+        $('#discount').val('');
+        $('#percentageInput').val('');
+        $('#percentageType').val('1');
+        $('#percentageInputContainer').addClass('d-none');
+        $('#discount').prop('readonly', false);
+    }
+
+
+    $('#product_add').on('click', function(e) {
+        let totalAmount = parseFloat($('#netTotalAmount').val()) || 0;
+        let cartAmount = 0;
+
+        if (e.target.matches('.add_product_delete')) {
+            const {
+                id
+            } = e.target.dataset;
+            const selector = `tr[data-id="${id}"]`;
+            const cartAmountElement = $('#cart' + id);
+            cartAmount = parseFloat(cartAmountElement.text()) || 0;
+
+            // Update totalAmount by subtracting cartAmount
+            totalAmount -= cartAmount;
+
+            // Remove the row
+            $(selector).remove();
+        }
+
+        // Update the netTotalAmount input
+        $('#netTotalAmount').val(totalAmount.toFixed(2));
+    });
+
+    // Event handler for updating the cart amount on quantity change
+    $('#cart_product').on('keyup', 'input[name="table_product_quantity[]"]', function(e) {
+        var quantity = $(this).val();
+
+        let purchase_price = parseFloat($(this).closest('.each_row').find('input[name="table_product_price[]"]')
+            .val()) || 0;
+        let discount = parseFloat($(this).closest('.each_row').find('input[name="table_product_discount[]"]')
+            .val()) || 0;
+
+        let update_amount = ((quantity * purchase_price) - discount).toFixed(2);
+        let currentTotal = parseFloat($(this).closest('.each_row').find('.cart_amount').text()) || 0;
+
+        // Subtract the previous total amount of this row
+        let getAmount = parseFloat($('#netTotalAmount').val()) || 0;
+        let calculateNetTotal = parseFloat(update_amount) - currentTotal;
+        let finalAmount = getAmount + calculateNetTotal;
+
+        // Update the total amount
+        $('#netTotalAmount').val(finalAmount.toFixed(2));
+        calculateVAT();
+
+        // Update the cart amount for this row
+        $(this).closest('.each_row').find('.cart_amount').text(update_amount);
+    });
+
+    // -------------------------------- add to card end -----------------------------------------------------------
+
+    // Event handler for changing the supplier and updating supplier details
+    $('#changeCustomer').on('change', function() {
+    var supplierId = $(this).val();
+    if (!supplierId) {
+        $('.supplierInfo').addClass('d-none');
+        $('#supplierInfoBox');
+        return;
+    }
+
+    var url = '<?php echo e(route('supplierDetails', ['ac_name' => ':ac_name'])); ?>'.replace(':ac_name', supplierId);
+    console.log('Supplier URL:', url);
+
+    $.ajax({
+        url: url,
+        type: "GET",
+        dataType: "json",
+        success: function(data) {
+            if (!data) {
+                $('.supplierInfo').addClass('d-none');
+                $('#supplierInfoBox').addClass('d-none');
+                return;
+            }
+
+            $('.supplierInfo').removeClass('d-none');
+            $('#supplierInfoBox').removeClass('d-none');
+
+            // ---- IMPORTANT: numeric previous balance store ----
+            let prevBalance = parseFloat(data.net_balance) || 0;
+            $('#previousBalanceValue').val(prevBalance);
+
+            // top boxes
+            $('#s_mobile_top').text('Mobile: ' + (data.account_mobile ?? ''));
+            $('#s_balance_top').text('Net Balance: ' + prevBalance.toFixed(2));
+
+            // right box
+            $('#s_balance').text(prevBalance.toFixed(2));
+
+            // current balance initially (no invoice yet)
+            updateCurrentBalance();
+        },
+
+        error: function(xhr) {
+            console.log('supplierDetails error:', xhr.responseText);
+            $('.supplierInfo').addClass('d-none');
+            $('#supplierInfoBox').addClass('d-none');
+        }
+    });
+});
+
+
+    // Event handler for updating the return amount based on the given amount
+    $('#givenAmount').on('keyup', function() {
+    var netPayable = parseFloat($('#netPayable').val()) || 0;
+    var givenAmount = parseFloat($('#givenAmount').val()) || 0;
+
+    let dueAmount = (netPayable - givenAmount).toFixed(2);
+
+    if (parseFloat(dueAmount) >= 0) {
+        $('#dueOrReturn').text('Due');
+    } else {
+        $('#dueOrReturn').text('Return');
+    }
+
+    $('#returnAmount').val(dueAmount);
+
+    // ✅ paid amount change হলে current balance update
+    updateCurrentBalance();
+});
+
+
+    // paymentType on click sorting 
+    $('.paymentType').on('click', function() {
+        var paymentType = $(this).data('value');
+        var acListData;
+        let url;
+        // Show the appropriate element based on the selected option
+        if (paymentType === 'Bank') {
+            $('#bankDetails').removeClass('d-none');
+            $('#mobileBankDetails').addClass('d-none');
+            url = "<?php echo e(route('account_list', ['code' => ':code'])); ?>";
+            url = url.replace(':code', 100020004);
+        } else if (paymentType === 'mBank') {
+            $('#bankDetails').addClass('d-none');
+            $('#mobileBankDetails').removeClass('d-none');
+            url = "<?php echo e(route('account_list', ['code' => ':code'])); ?>";
+            url = url.replace(':code', 100020003);
+        } else if (paymentType === 'Cash') {
+            $('#bankDetails').addClass('d-none');
+            $('#mobileBankDetails').addClass('d-none');
+            url = "<?php echo e(route('account_list', ['code' => ':code'])); ?>";
+            url = url.replace(':code', 100020002);
+        }
+        // console.log(url);
+        $.ajax({
+            url: url,
+            type: "GET",
+            data: {
+                "_token": "<?php echo e(csrf_token()); ?>"
+            },
+            dataType: "json",
+            success: function(response) {
+                acListData = response.acList;
+                // console.log(acListData);
+                // Populate options in changeAccountsName select
+                $('#changeAccountsName').empty();
+
+                $('#changeAccountsName').append(
+                    '<option value="" selected>Select Account Name</option>');
+                if (acListData && Object.keys(acListData).length > 0) {
+                    $.each(acListData, function(id, accountName) {
+                        $('#changeAccountsName').append(
+                            `<option value="${id}">${accountName}</option>`);
+                    });
+                } else {
+                    $('#jsdataerror').text('Account names not found or empty.');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error fetching account names:', error);
+                $('#jsdataerror').text('Error fetching account names.');
+            }
+        });
+
+    })
+
+    // Event handler for when the chequeType = Cheque BankInfo Show
+    $('#chequeType').on('change', function() {
+        let chequeType = $(this).val();
+        if (chequeType == 'Cheque') {
+            $('#bankInfo').removeClass('d-none'); // Correct way to remove the 'd-none' class
+        } else {
+            $('#bankInfo').addClass('d-none');
+        }
+    });
+
+
+    $('#customerType').on('change', function () {
+    let type = $(this).val();
+
+    let $customerSelect = $('#changeCustomer');
+    $customerSelect.empty().append('<option value="">Select Customer</option>');
+
+    if (!type) return;
+
+    // 🔹 URL param হিসেবে type পাঠাও
+    $.get('/filter-customers-by-type/' + type, function (res) {
+
+        if (!res || res.length === 0) {
+            $customerSelect.append('<option value="">No data found</option>');
+            return;
+        }
+
+        $.each(res, function (i, item) {
+            $customerSelect.append(
+                `<option value="${item.id}">${item.account_name}  (${item.account_address ?? ''})</option>`
+            );
+        });
+
+        // select2 refresh
+        $customerSelect.trigger('change.select2');
+    });
+});
+    // purchase success after pdf open 
+    var sessionInvoice = <?php echo json_encode(session('invoice')); ?>;
+    if (sessionInvoice) {
+        window.open("<?php echo e(route('purchase_invoice_details_Pdf', '')); ?>/" + sessionInvoice, '_blank');
+    }
+
+    function updateCurrentBalance() {
+    const prevBalance = parseFloat(document.getElementById('previousBalanceValue').value) || 0;
+    const netPayable = parseFloat(document.getElementById('netPayable').value) || 0;
+    const paid = parseFloat(document.getElementById('givenAmount').value) || 0;
+    const transportCost = parseFloat(document.getElementById('transportCost').value) || 0;
+    const transportPaidBy = $('input[name="transport_paid_by"]:checked').val();
+
+    // ✅ Self হলে transport cost company cash থেকে যাচ্ছে — supplier-এর payable এ কোনো effect নেই।
+    // Supplier হলে ওরা আমাদের হয়ে খরচ করেছে — তাই supplier payable এ extra যোগ হবে।
+    const supplierTransportDue = (transportPaidBy === 'supplier') ? transportCost : 0;
+
+    const currentBalance = prevBalance - (netPayable + supplierTransportDue) + paid;
+
+    document.getElementById('s_current_balance').innerText = currentBalance.toFixed(2);
+    document.getElementById('s_balance_top').innerText = 'Net Balance: ' + currentBalance.toFixed(2);
+}
+
+</script>
+<?php /**PATH /home/nrbsoftware/public_html/pos/bac/resources/views/pages/product/stock/_stock-add.blade.php ENDPATH**/ ?>
